@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ジムルーティン</title>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+
+body {
+  font-family: 'Zen Maru Gothic', sans-serif;
+  background-color: #DFFAF0;
+  color: #1A3020;
+  margin: 0;
+  padding: 0 0 60px 0;
+}
+
+.header { text-align: center; padding: 24px 16px 10px; }
+.header-title { font-size: 32px; font-weight: 900; color: #1A7048; letter-spacing: 2px; }
+.header-sub { font-size: 18px; color: #2A6040; margin-top: 8px; }
+
+/* キャラエリア */
+.chara-area { display: flex; justify-content: center; gap: 24px; align-items: flex-end; padding: 10px 20px 4px; }
+.chara { position: relative; width: 70px; height: 74px; flex-shrink: 0; }
+.c-body { position: absolute; bottom: 10px; left: 4px; width: 58px; height: 52px; background: #FFFDF8; border: 3px solid #3A8A58; border-radius: 50% 50% 46% 46%; box-shadow: 3px 3px 0 #A8D8B8; }
+.c-ear-l { position: absolute; top: 2px; left: 8px; width: 14px; height: 18px; background: #FFFDF8; border: 3px solid #3A8A58; border-radius: 50% 50% 30% 30%; transform: rotate(-10deg); }
+.c-ear-r { position: absolute; top: 2px; right: 8px; width: 14px; height: 18px; background: #FFFDF8; border: 3px solid #3A8A58; border-radius: 50% 50% 30% 30%; transform: rotate(10deg); }
+.c-eye-l { position: absolute; top: 18px; left: 14px; width: 6px; height: 6px; background: #1A3020; border-radius: 50%; }
+.c-eye-r { position: absolute; top: 18px; right: 14px; width: 6px; height: 6px; background: #1A3020; border-radius: 50%; }
+.c-mouth { position: absolute; top: 28px; left: 50%; transform: translateX(-50%); width: 12px; height: 6px; border: 2px solid #3A8A58; border-top: none; border-radius: 0 0 10px 10px; }
+.c-blush-l { position: absolute; top: 24px; left: 6px; width: 10px; height: 6px; background: #FFB3C6; border-radius: 50%; opacity: 0.7; }
+.c-blush-r { position: absolute; top: 24px; right: 6px; width: 10px; height: 6px; background: #FFB3C6; border-radius: 50%; opacity: 0.7; }
+.c-arm-l { position: absolute; bottom: 20px; left: -2px; width: 14px; height: 10px; background: #FFFDF8; border: 3px solid #3A8A58; border-radius: 50%; transform: rotate(30deg); }
+.c-arm-r { position: absolute; bottom: 20px; right: -2px; width: 14px; height: 10px; background: #FFFDF8; border: 3px solid #3A8A58; border-radius: 50%; transform: rotate(-30deg); }
+.c-leg-l { position: absolute; bottom: 0; left: 14px; width: 12px; height: 14px; background: #FFFDF8; border: 3px solid #3A8A58; border-radius: 0 0 50% 50%; }
+.c-leg-r { position: absolute; bottom: 0; right: 14px; width: 12px; height: 14px; background: #FFFDF8; border: 3px solid #3A8A58; border-radius: 0 0 50% 50%; }
+.chara-b .c-body { border-color: #888; box-shadow: 3px 3px 0 #CCC; background: #F4F4F4; }
+.chara-b .c-ear-l, .chara-b .c-ear-r { border-color: #888; background: #F4F4F4; }
+.chara-b .c-mouth { border-color: #888; }
+.chara-b .c-arm-l, .chara-b .c-arm-r { border-color: #888; background: #F4F4F4; }
+.chara-b .c-leg-l, .chara-b .c-leg-r { border-color: #888; background: #F4F4F4; }
+.chara-b .c-body::after { content: ''; position: absolute; top: 0; left: 50%; width: 2px; height: 22px; background: #888; transform: translateX(-50%); border-radius: 2px; }
+
+.balloon { background: white; border: 2.5px solid #3A8A58; border-radius: 14px; padding: 10px 14px; font-size: 16px; color: #1A3020; line-height: 1.6; max-width: 170px; box-shadow: 3px 3px 0 #A8D8B8; margin-bottom: 8px; position: relative; }
+.balloon::after { content: ''; position: absolute; bottom: -10px; left: 16px; border: 8px solid transparent; border-top-color: white; border-bottom: none; }
+.balloon.r::after { left: auto; right: 16px; }
+
+/* データ分析ボックス */
+.data-box {
+  margin: 10px 14px 14px;
+  background: white;
+  border: 3px solid #3A9068;
+  border-radius: 18px;
+  padding: 16px 18px;
+  box-shadow: 4px 4px 0 #A8E8C8;
+}
+.data-title {
+  font-size: 18px; font-weight: 900; color: #1A6040;
+  margin-bottom: 10px; display: flex; align-items: center; gap: 6px;
+}
+.data-row {
+  display: flex; align-items: center; gap: 10px;
+  padding: 6px 0; font-size: 15px;
+  border-bottom: 1px dashed #C8ECD8;
+}
+.data-row:last-child { border-bottom: none; }
+.data-icon { font-size: 20px; min-width: 26px; }
+.data-label { font-weight: 700; color: #1A3020; min-width: 90px; }
+.data-val { color: #2A5030; flex: 1; }
+.data-flag {
+  font-size: 12px; font-weight: 700; border-radius: 8px;
+  padding: 2px 8px; color: white;
+}
+.flag-warn { background: #E08050; }
+.flag-good { background: #3A9068; }
+.flag-mid  { background: #D4A020; }
+
+/* 目標チップ */
+.goals { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; padding: 12px 16px 8px; }
+.chip { background: white; border: 2.5px solid #3A8A58; border-radius: 20px; padding: 8px 16px; font-size: 16px; font-weight: 700; color: #1A6040; box-shadow: 2px 2px 0 #A8D8B8; }
+
+/* ポイントボックス */
+.point-box { margin: 6px 14px 8px; background: white; border: 2.5px dashed #3A8A58; border-radius: 16px; padding: 14px 18px; font-size: 17px; color: #1A3020; line-height: 1.9; }
+.pt-head { font-size: 17px; font-weight: 900; color: #1A6040; margin-bottom: 4px; }
+
+/* 週間プラン */
+.plan-box { margin: 6px 14px 14px; background: white; border: 2.5px solid #A8D8B8; border-radius: 16px; padding: 14px 16px; }
+.plan-title { font-size: 17px; font-weight: 900; color: #1A6040; margin-bottom: 10px; }
+.plan-row { display: flex; align-items: center; gap: 10px; padding: 7px 0; border-bottom: 1px dashed #C8ECD8; font-size: 15px; }
+.plan-row:last-child { border-bottom: none; }
+.plan-day { font-weight: 900; min-width: 28px; color: #1A6040; font-size: 16px; }
+.plan-badge { border-radius: 10px; padding: 3px 12px; font-size: 13px; font-weight: 700; color: white; }
+.pb-upper { background: #D4688A; }
+.pb-lower { background: #E0883A; }
+.pb-belly { background: #7C5CBF; }
+.pb-rest  { background: #A8C0B0; color: #2A5030; }
+.pb-hrv   { background: #3A9068; }
+.plan-parts { font-size: 14px; color: #2A5030; }
+
+/* 週ナビ */
+.week-nav { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; padding: 0 10px; margin-bottom: 14px; }
+.wday { text-align: center; cursor: pointer; }
+.wd-lbl { font-size: 14px; font-weight: 700; color: #2A6040; margin-bottom: 3px; }
+.wd-ball { width: 42px; height: 42px; border-radius: 50%; margin: 0 auto; display: flex; align-items: center; justify-content: center; font-size: 18px; border: 2px solid #A8D8B8; background: white; box-shadow: 1px 2px 0 #A8D8B8; }
+.wd-sub { font-size: 11px; color: #2A6040; margin-top: 2px; font-weight: 700; }
+.w-mon.on .wd-ball { background: #FFD6E4; border-color: #D4688A; }
+.w-wed.on .wd-ball { background: #FFE4C8; border-color: #E0883A; }
+.w-thu.on .wd-ball { background: #E8E0FF; border-color: #7C5CBF; }
+.w-fri.on .wd-ball { background: #E0D4FF; border-color: #7C5CBF; }
+.w-sat.on .wd-ball { background: #FFF2A0; border-color: #B8A000; }
+.w-rest.on .wd-ball { background: #F0EDE8; border-color: #A8C0B0; }
+
+/* カード */
+.card { display: none; margin: 0 12px 14px; border-radius: 20px; overflow: hidden; border: 3px solid #3A8A58; box-shadow: 4px 4px 0 #A8D8B8; background: white; }
+.card.on  { display: block; }
+.card.all { display: block !important; }
+.card-mon { border-color: #D4688A; box-shadow: 4px 4px 0 #FFB3C6; }
+.card-wed { border-color: #E0883A; box-shadow: 4px 4px 0 #FFCC99; }
+.card-thu { border-color: #7C5CBF; box-shadow: 4px 4px 0 #C4AAFF; }
+.card-fri { border-color: #7C5CBF; box-shadow: 4px 4px 0 #C4AAFF; }
+.card-sat { border-color: #B8A000; box-shadow: 4px 4px 0 #FFE566; }
+.card-rest { border-color: #A8C0B0; box-shadow: 4px 4px 0 #C8D8CC; }
+
+.c-head { padding: 16px 16px; display: flex; align-items: center; gap: 12px; }
+.card-mon .c-head { background: #FFD6E4; }
+.card-wed .c-head { background: #FFE4C8; }
+.card-thu .c-head { background: #E8E0FF; }
+.card-fri .c-head { background: #E0D4FF; }
+.card-sat .c-head { background: #FFF2A0; }
+.card-rest .c-head { background: #E8F0EC; }
+.c-head-icon { font-size: 40px; }
+.c-head-day { font-size: 24px; font-weight: 900; color: #1A3020; }
+.c-head-theme { font-size: 16px; color: #2A5030; margin-top: 4px; }
+.c-head-time { margin-left: auto; background: rgba(255,255,255,0.85); border-radius: 10px; padding: 6px 12px; font-size: 15px; font-weight: 700; color: #1A3020; }
+
+.c-body-area { background: white; padding: 16px 14px 18px; }
+
+.sec { display: inline-block; border-radius: 20px; padding: 7px 18px; font-size: 16px; font-weight: 900; color: white; margin-bottom: 12px; }
+.s-mon { background: #D4688A; }
+.s-wed { background: #E0883A; }
+.s-thu { background: #7C5CBF; }
+.s-fri { background: #7C5CBF; }
+.s-sat { background: #B8A000; }
+.s-cardio { background: #3A90A8; }
+.s-abs { background: #E05090; }
+.s-hrv { background: #3A9068; }
+
+.ex-list { display: flex; flex-direction: column; gap: 10px; }
+.ex { display: flex; gap: 12px; align-items: flex-start; border-radius: 14px; padding: 13px 14px; border: 2px solid; }
+.card-mon .ex { background: #FFF4F7; border-color: #F0B0C4; }
+.card-wed .ex { background: #FFF8F0; border-color: #F0C090; }
+.card-thu .ex { background: #F6F2FF; border-color: #C0A0F0; }
+.card-fri .ex { background: #F6F2FF; border-color: #C0A0F0; }
+.card-sat .ex { background: #FEFCE8; border-color: #D8C040; }
+.ex-abs { background: #FFF0F6 !important; border-color: #F0A0C0 !important; }
+.ex-hrv { background: #F0FBF4 !important; border-color: #90D8B0 !important; }
+
+.ex-ico { font-size: 26px; min-width: 32px; text-align: center; padding-top: 2px; }
+.ex-name { font-size: 18px; font-weight: 900; color: #1A3020; line-height: 1.3; }
+.ex-sets { font-size: 15px; color: #2A5030; margin-top: 4px; }
+.ex-memo { margin-top: 8px; background: white; border-radius: 10px; padding: 8px 12px; font-size: 16px; line-height: 1.8; color: #1A3020; border: 2px dashed; display: block; }
+.card-mon .ex-memo { border-color: #F0B0C4; }
+.card-wed .ex-memo { border-color: #F0C090; }
+.card-thu .ex-memo { border-color: #C0A0F0; }
+.card-fri .ex-memo { border-color: #C0A0F0; }
+.card-sat .ex-memo { border-color: #D8C040; }
+.ex-abs .ex-memo { border-color: #F0A0C0 !important; }
+.ex-hrv .ex-memo { border-color: #90D8B0 !important; }
+
+/* スタジオ */
+.studio { margin-top: 14px; border-radius: 14px; padding: 14px 16px; display: flex; align-items: center; gap: 14px; border: 2.5px solid; }
+.s-pink { background: #FFF0F5; border-color: #F0B0C4; }
+.s-yell { background: #FFFCE0; border-color: #D8C040; }
+.studio-ico { font-size: 36px; }
+.studio-name { font-size: 20px; font-weight: 900; color: #1A3020; }
+.studio-time { font-size: 16px; color: #2A5030; margin-top: 4px; }
+
+/* 有酸素 */
+.cardio { margin-top: 10px; border-radius: 14px; padding: 13px 14px; display: flex; gap: 12px; align-items: flex-start; background: #EEF8FF; border: 2px solid #90C8E8; }
+.cardio-name { font-size: 18px; font-weight: 900; color: #1A3020; }
+.cardio-sets { font-size: 15px; color: #2A5030; margin-top: 4px; }
+.cardio-memo { margin-top: 8px; background: white; border-radius: 9px; padding: 7px 11px; font-size: 16px; color: #1A3020; border: 2px dashed #90C8E8; line-height: 1.8; }
+
+/* インターバル有酸素（VO2Max向上） */
+.interval-box { margin-top: 10px; border-radius: 14px; padding: 14px; background: #FFF8EE; border: 2.5px solid #E0A050; }
+.interval-title { font-size: 17px; font-weight: 900; color: #A05820; margin-bottom: 8px; }
+.interval-step {
+  display: flex; align-items: center; gap: 10px;
+  background: white; border-radius: 10px; padding: 8px 12px;
+  margin-bottom: 6px; font-size: 15px; color: #1A3020;
+  border: 1.5px dashed #E0A050;
+}
+.interval-step:last-child { margin-bottom: 0; }
+.int-num { background: #E0A050; color: white; border-radius: 50%; width: 24px; height: 24px; display:flex; align-items:center; justify-content:center; font-size:13px; font-weight:900; flex-shrink:0; }
+
+.divider { text-align: center; color: #3A8A58; font-size: 14px; letter-spacing: 4px; margin: 12px 0 10px; opacity: 0.5; }
+.note { font-size: 15px; color: #2A5030; margin: 6px 0 10px 0; background: #F0FDF6; border-radius: 10px; padding: 8px 12px; border-left: 4px solid #3A9068; }
+
+/* HRV呼吸法ボックス */
+.breathe-box {
+  margin-top: 12px; border-radius: 14px; padding: 14px;
+  background: #EEFAF3; border: 2.5px solid #3A9068;
+}
+.breathe-title { font-size: 17px; font-weight: 900; color: #1A7048; margin-bottom: 8px; }
+.breathe-text { font-size: 15px; color: #1A3020; line-height: 1.8; }
+
+/* 休み */
+.rest-body { background: white; padding: 28px 16px; text-align: center; }
+.rest-title { font-size: 22px; font-weight: 900; color: #2A5030; }
+.rest-msg { font-size: 17px; color: #2A5030; margin-top: 8px; line-height: 1.9; }
+
+/* ボタン */
+.btn-all { display: block; width: calc(100% - 24px); margin: 10px 12px 0; padding: 16px; background: white; border: 3px solid #3A8A58; border-radius: 16px; font-size: 18px; font-weight: 900; font-family: 'Zen Maru Gothic', sans-serif; color: #1A6040; cursor: pointer; box-shadow: 4px 4px 0 #A8D8B8; letter-spacing: 1px; }
+
+footer { text-align: center; padding: 24px 20px 12px; font-size: 16px; color: #2A5030; line-height: 2.2; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-title">💪 ジムルーティン 💪</div>
+  <div class="header-sub">火・日はおやすみ ｜ 朝10時〜12時</div>
+</div>
+
+<div class="chara-area">
+  <div>
+    <div class="balloon">がんばるぞ…！🔥<br><span style="font-size:14px;color:#1A6040;font-weight:700;">インターバル45〜60秒！</span></div>
+    <div class="chara">
+      <div class="c-ear-l"></div><div class="c-ear-r"></div>
+      <div class="c-body">
+        <div class="c-eye-l"></div><div class="c-eye-r"></div>
+        <div class="c-mouth"></div>
+        <div class="c-blush-l"></div><div class="c-blush-r"></div>
+        <div class="c-arm-l"></div><div class="c-arm-r"></div>
+      </div>
+      <div class="c-leg-l"></div><div class="c-leg-r"></div>
+    </div>
+  </div>
+  <div>
+    <div class="balloon r" style="border-color:#888;box-shadow:3px 3px 0 #CCC;">回復も大事…！🌙<br><span style="font-size:14px;color:#555;font-weight:700;">呼吸法もやってね</span></div>
+    <div class="chara chara-b">
+      <div class="c-ear-l"></div><div class="c-ear-r"></div>
+      <div class="c-body">
+        <div class="c-eye-l"></div><div class="c-eye-r"></div>
+        <div class="c-mouth"></div>
+        <div class="c-blush-l"></div><div class="c-blush-r"></div>
+        <div class="c-arm-l"></div><div class="c-arm-r"></div>
+      </div>
+      <div class="c-leg-l"></div><div class="c-leg-r"></div>
+    </div>
+  </div>
+</div>
+
+<!-- Apple Health データ分析 -->
+<div class="data-box">
+  <div class="data-title">📊 あなたの健康データ分析</div>
+  <div class="data-row">
+    <span class="data-icon">💓</span>
+    <span class="data-label">安静時心拍</span>
+    <span class="data-val">60〜69bpm</span>
+    <span class="data-flag flag-mid">標準</span>
+  </div>
+  <div class="data-row">
+    <span class="data-icon">🌊</span>
+    <span class="data-label">HRV</span>
+    <span class="data-val">平均27.7ms</span>
+    <span class="data-flag flag-warn">やや低め</span>
+  </div>
+  <div class="data-row">
+    <span class="data-icon">🫁</span>
+    <span class="data-label">VO2Max</span>
+    <span class="data-val">32〜33.6</span>
+    <span class="data-flag flag-mid">平均的</span>
+  </div>
+  <div class="data-row">
+    <span class="data-icon">🚶</span>
+    <span class="data-label">1日歩数</span>
+    <span class="data-val">約18,000〜20,000歩</span>
+    <span class="data-flag flag-good">優秀！</span>
+  </div>
+</div>
+
+<div class="goals">
+  <div class="chip">🔥 お腹減量</div>
+  <div class="chip">✨ ウエスト絞り</div>
+  <div class="chip">🌿 猫背改善</div>
+  <div class="chip">🌊 HRV改善</div>
+  <div class="chip">🫁 VO2Max向上</div>
+</div>
+
+<div class="point-box">
+  <div class="pt-head">🐾 全種目の合言葉</div>
+  <b>胸を高く保ち、みぞおちを引き込む！</b><br>
+  インターバル（休憩）は <b style="color:#1A6040;">45〜60秒</b> 厳守🌸<br>
+  <b style="color:#1A7048;">＋今回からHRV改善の呼吸法と週1回のインターバル歩行を追加！</b>
+</div>
+
+<div class="plan-box">
+  <div class="plan-title">📅 週間プラン（進化版）</div>
+  <div class="plan-row"><span class="plan-day">月</span><span class="plan-badge pb-upper">上半身</span><span class="plan-parts">背中・胸・腹筋・ファイト🥊</span></div>
+  <div class="plan-row"><span class="plan-day">火</span><span class="plan-badge pb-rest">休み</span><span class="plan-parts">回復日＋呼吸法</span></div>
+  <div class="plan-row"><span class="plan-day">水</span><span class="plan-badge pb-lower">下半身</span><span class="plan-parts">脚・腹筋・インターバル歩行🫁</span></div>
+  <div class="plan-row"><span class="plan-day">木</span><span class="plan-badge pb-belly">姿勢＋腹部</span><span class="plan-parts">上半身・腹筋・有酸素</span></div>
+  <div class="plan-row"><span class="plan-day">金</span><span class="plan-badge pb-belly">腹部＋有酸素</span><span class="plan-parts">腹筋・トレッドミル60分</span></div>
+  <div class="plan-row"><span class="plan-day">土</span><span class="plan-badge pb-upper">上半身軽め</span><span class="plan-parts">腹筋・予熱・ファイト🥊</span></div>
+  <div class="plan-row"><span class="plan-day">日</span><span class="plan-badge pb-hrv">回復＋呼吸法</span><span class="plan-parts">完全休養＋HRVケア🌊</span></div>
+</div>
+
+<!-- 週ナビ -->
+<div class="week-nav">
+  <div class="wday w-mon on" onclick="show('mon')"><div class="wd-lbl">月</div><div class="wd-ball">🌸</div><div class="wd-sub">上半身</div></div>
+  <div class="wday w-rest" onclick="show('tue')"><div class="wd-lbl">火</div><div class="wd-ball">😴</div><div class="wd-sub">休み</div></div>
+  <div class="wday w-wed" onclick="show('wed')"><div class="wd-lbl">水</div><div class="wd-ball">🫁</div><div class="wd-sub">下半身</div></div>
+  <div class="wday w-thu" onclick="show('thu')"><div class="wd-lbl">木</div><div class="wd-ball">🌀</div><div class="wd-sub">腹部</div></div>
+  <div class="wday w-fri" onclick="show('fri')"><div class="wd-lbl">金</div><div class="wd-ball">💜</div><div class="wd-sub">腹部</div></div>
+  <div class="wday w-sat" onclick="show('sat')"><div class="wd-lbl">土</div><div class="wd-ball">⭐</div><div class="wd-sub">全身</div></div>
+  <div class="wday w-rest" onclick="show('sun')"><div class="wd-lbl">日</div><div class="wd-ball">🌊</div><div class="wd-sub">回復</div></div>
+</div>
+
+<!-- 月曜 -->
+<div class="card card-mon on" id="card-mon">
+  <div class="c-head">
+    <div class="c-head-icon">🌸</div>
+    <div><div class="c-head-day">月曜日</div><div class="c-head-theme">上半身 ＆ 猫背リセット</div></div>
+    <div class="c-head-time">10:00〜12:00</div>
+  </div>
+  <div class="c-body-area">
+    <div class="sec s-mon">🏋️ 10:00〜10:20 マシン</div>
+    <div class="ex-list">
+      <div class="ex"><div class="ex-ico">⬇️</div><div style="flex:1"><div class="ex-name">ラットプルダウン</div><div class="ex-sets">3セット・15〜20回</div><div class="ex-memo">胸の真ん中を天井に突き上げるように引く！猫背リセット🌸</div></div></div>
+      <div class="ex"><div class="ex-ico">🤲</div><div style="flex:1"><div class="ex-name">チェストプレス</div><div class="ex-sets">3セット・15〜20回</div><div class="ex-memo">押す瞬間にお腹をぺたんこに凹ませる✨インナーマッスル意識！</div></div></div>
+    </div>
+    <div class="divider">✦ ✧ ✦</div>
+    <div class="sec s-abs">🎯 腹筋ゾーン（毎日！）</div>
+    <div class="ex-list">
+      <div class="ex ex-abs"><div class="ex-ico">🎯</div><div style="flex:1"><div class="ex-name">アブドミナルクランチ</div><div class="ex-sets">3セット・15〜20回</div><div class="ex-memo">息を吐きながらみぞおちを背骨に引き込む！おへその上をぺちゃんこに✨</div></div></div>
+      <div class="ex ex-abs"><div class="ex-ico">🌀</div><div style="flex:1"><div class="ex-name">ロータリートルソー（左右）</div><div class="ex-sets">左右各3セット・15〜20回</div><div class="ex-memo">【くびれ💗】雑巾を絞るようにお腹の真ん中からギュッとひねる！</div></div></div>
+    </div>
+    <div class="studio s-pink" style="margin-top:14px;">
+      <div class="studio-ico">🥊</div>
+      <div><div class="studio-name">グループファイト</div><div class="studio-time">10:30〜11:15（45分）</div></div>
+    </div>
+    <div style="font-size:16px;color:#2A5030;margin-top:10px;">パンチ＆キックのひねりでお腹周りを爆燃🔥</div>
+  </div>
+</div>
+
+<!-- 火曜 -->
+<div class="card card-rest" id="card-tue">
+  <div class="c-head"><div class="c-head-icon">🛀</div><div><div class="c-head-day">火曜日</div><div class="c-head-theme">おやすみの日</div></div></div>
+  <div class="rest-body">
+    <div style="font-size:60px;margin-bottom:10px;">😴</div>
+    <div class="rest-title">きょうはゆっくり休もう 💤</div>
+    <div class="rest-msg">月曜の上半身をしっかり回復させる日🐾<br>筋肉はお休み中に育つよ！</div>
+    <div class="breathe-box" style="text-align:left;margin-top:16px;">
+      <div class="breathe-title">🌊 HRVケア呼吸法</div>
+      <div class="breathe-text">寝る前に5分だけ。<b>4秒吸って→8秒吐く</b>をゆっくり繰り返そう。HRVは数週間の継続で数値が上がってくるよ✨</div>
+    </div>
+  </div>
+</div>
+
+<!-- 水曜 -->
+<div class="card card-wed" id="card-wed">
+  <div class="c-head">
+    <div class="c-head-icon">🍊</div>
+    <div><div class="c-head-day">水曜日</div><div class="c-head-theme">下半身 ＆ お腹激絞り</div></div>
+    <div class="c-head-time">10:00〜11:40</div>
+  </div>
+  <div class="c-body-area">
+    <div class="sec s-wed">🏋️ 10:00〜10:50 マシン</div>
+    <div class="ex-list">
+      <div class="ex"><div class="ex-ico">🦵</div><div style="flex:1"><div class="ex-name">レッグプレス45度</div><div class="ex-sets">3セット・15〜20回</div><div class="ex-memo">お尻・太もも全体を使って代謝MAX🔥 今日の主役！</div></div></div>
+      <div class="ex"><div class="ex-ico">🏃</div><div style="flex:1"><div class="ex-name">レッグエクステンション</div><div class="ex-sets">3セット・15〜20回</div><div class="ex-memo">太もも前側を引き締め♪ 膝をしっかり伸ばし切って！</div></div></div>
+      <div class="ex"><div class="ex-ico">💺</div><div style="flex:1"><div class="ex-name">バックエクステンション</div><div class="ex-sets">3セット・15〜20回</div><div class="ex-memo">腰・お尻後ろ側を鍛えてお腹の脂肪を後ろへ引っ張るイメージ🍊</div></div></div>
+    </div>
+    <div class="divider">✦ ✧ ✦</div>
+    <div class="sec s-abs">🎯 腹筋ゾーン（毎日！）</div>
+    <div class="ex-list">
+      <div class="ex ex-abs"><div class="ex-ico">🎯</div><div style="flex:1"><div class="ex-name">アブドミナルクランチ</div><div class="ex-sets">3セット・15〜20回</div><div class="ex-memo">おへその上のふくらみをぺちゃんこに！息を吐き切ってから丸まろう✨</div></div></div>
+      <div class="ex ex-abs"><div class="ex-ico">🌀</div><div style="flex:1"><div class="ex-name">ロータリートルソー（左右）</div><div class="ex-sets">左右各3セット・15〜20回</div><div class="ex-memo">【くびれ💗】胸を高く張ったままギュッとひねる！</div></div></div>
+    </div>
+    <div class="divider">✦ ✧ ✦</div>
+    <div class="sec s-hrv">🫁 VO2Max向上インターバル（週1回）</div>
+    <div class="interval-box">
+      <div class="interval-title">トレッドミル・インターバル歩行 30分</div>
+      <div class="interval-step"><span class="int-num">1</span>早歩き3分（心拍130〜140を目安に、少しキツいペース）</div>
+      <div class="interval-step"><span class="int-num">2</span>ゆっくり歩き2分（呼吸を整える）</div>
+      <div class="interval-step"><span class="int-num">3</span>①②を <b>6セット</b> 繰り返す</div>
+      <div style="margin-top:8px;font-size:14px;color:#A05820;">心肺機能が鍛えられてVO2Max（有酸素能力）がアップ！心臓病・認知症リスクも下がるよ🫁✨</div>
+    </div>
+  </div>
+</div>
+
+<!-- 木曜 -->
+<div class="card card-thu" id="card-thu">
+  <div class="c-head">
+    <div class="c-head-icon">🌿</div>
+    <div><div class="c-head-day">木曜日</div><div class="c-head-theme">姿勢メイク ＆ 腹部</div></div>
+    <div class="c-head-time">10:00〜11:30</div>
+  </div>
+  <div class="c-body-area">
+    <div class="note">🦵 脚は水曜に使ったので今日はお休み。上半身と腹部に集中！</div>
+    <div class="sec s-thu">🏋️ 10:00〜10:45 マシン</div>
+    <div class="ex-list">
+      <div class="ex"><div class="ex-ico">🪑</div><div style="flex:1"><div class="ex-name">シーテッドロー</div><div class="ex-sets">3セット・15〜20回</div><div class="ex-memo">肩甲骨を寄せて猫背を撃退！背中に羽が生える感覚で🌿</div></div></div>
+      <div class="ex"><div class="ex-ico">🦋</div><div style="flex:1"><div class="ex-name">フライ（チェストフライ）</div><div class="ex-sets">3セット・15〜20回</div><div class="ex-memo">大胸筋の内側を意識して胸を高くキープ✨</div></div></div>
+      <div class="ex"><div class="ex-ico">👆</div><div style="flex:1"><div class="ex-name">ショルダープレス</div><div class="ex-sets">3セット・15〜20回</div><div class="ex-memo">肩にボリュームで逆三角形→ウエストが細く見える錯視マジック💫</div></div></div>
+      <div class="ex"><div class="ex-ico">💪</div><div style="flex:1"><div class="ex-name">アームカール</div><div class="ex-sets">3セット・15〜20回</div><div class="ex-memo">二の腕をきゅっと引き締め！肘を固定して丁寧に🌿</div></div></div>
+    </div>
+    <div class="divider">✦ ✧ ✦</div>
+    <div class="sec s-abs">🎯 腹筋ゾーン（毎日！）</div>
+    <div class="ex-list">
+      <div class="ex ex-abs"><div class="ex-ico">🎯</div><div style="flex:1"><div class="ex-name">アブドミナルクランチ</div><div class="ex-sets">3セット・15〜20回</div><div class="ex-memo">毎日続けることでおへその上がどんどん引き締まる！</div></div></div>
+      <div class="ex ex-abs"><div class="ex-ico">🌀</div><div style="flex:1"><div class="ex-name">ロータリートルソー（左右）</div><div class="ex-sets">左右各3セット・15〜20回</div><div class="ex-memo">【くびれ毎日💗】雑巾を絞るようにギュッとひねる！</div></div></div>
+    </div>
+    <div class="divider">✦ ✧ ✦</div>
+    <div class="sec s-cardio">🏃 仕上げ有酸素</div>
+    <div class="cardio">
+      <div class="ex-ico">🚶</div>
+      <div style="flex:1"><div class="cardio-name">トレッドミル</div><div class="cardio-sets">60分</div><div class="cardio-memo">筋トレ後に有酸素で脂肪燃焼効率UP！気持ちいいペースで歩こう🎵</div></div>
+    </div>
+    <div class="ex ex-hrv" style="margin-top:10px;">
+      <div class="ex-ico">🌊</div>
+      <div style="flex:1"><div class="ex-name">深呼吸クールダウン</div><div class="ex-sets">運動後2分</div><div class="ex-memo">有酸素の後、ゆっくり4秒吸って8秒吐く呼吸を数回。心拍を落ち着かせてHRVをサポート🌊</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- 金曜 -->
+<div class="card card-fri" id="card-fri">
+  <div class="c-head">
+    <div class="c-head-icon">💜</div>
+    <div><div class="c-head-day">金曜日</div><div class="c-head-theme">腹部集中 ＆ 有酸素</div></div>
+    <div class="c-head-time">10:00〜11:00</div>
+  </div>
+  <div class="c-body-area">
+    <div class="note">🦵 脚・背中は土曜ファイトに備えて温存。今日はお腹と有酸素に集中！</div>
+    <div class="sec s-abs">🎯 腹筋ゾーン（毎日！）</div>
+    <div class="ex-list">
+      <div class="ex ex-abs"><div class="ex-ico">🎯</div><div style="flex:1"><div class="ex-name">アブドミナルクランチ</div><div class="ex-sets">3セット・15〜20回</div><div class="ex-memo">おへその上のふくらみをぺちゃんこに潰す意識で！息を吐き切ってから丸まろう🌸</div></div></div>
+      <div class="ex ex-abs"><div class="ex-ico">🌀</div><div style="flex:1"><div class="ex-name">ロータリートルソー（左右）</div><div class="ex-sets">左右各3セット・15〜20回</div><div class="ex-memo">週4回目のひねりでくびれラインが定着✨ しっかりギュッとひねって！</div></div></div>
+      <div class="ex ex-abs"><div class="ex-ico">💺</div><div style="flex:1"><div class="ex-name">バックエクステンション</div><div class="ex-sets">3セット・15〜20回</div><div class="ex-memo">背面を鍛えてお腹の引き締めを後ろからサポート💜</div></div></div>
+    </div>
+    <div class="divider">✦ ✧ ✦</div>
+    <div class="sec s-cardio">🏃 メイン有酸素</div>
+    <div class="cardio">
+      <div class="ex-ico">🚶</div>
+      <div style="flex:1"><div class="cardio-name">トレッドミル</div><div class="cardio-sets">60分</div><div class="cardio-memo">今日は長めに有酸素🔥 週末前の脂肪燃焼チャンス！</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- 土曜 -->
+<div class="card card-sat" id="card-sat">
+  <div class="c-head">
+    <div class="c-head-icon">⭐</div>
+    <div><div class="c-head-day">土曜日</div><div class="c-head-theme">上半身予熱 ＆ グループファイト</div></div>
+    <div class="c-head-time">10:00〜12:00</div>
+  </div>
+  <div class="c-body-area">
+    <div class="sec s-abs">🎯 腹筋ゾーン（毎日！）</div>
+    <div class="ex-list">
+      <div class="ex ex-abs"><div class="ex-ico">🎯</div><div style="flex:1"><div class="ex-name">アブドミナルクランチ</div><div class="ex-sets">3セット・15〜20回</div><div class="ex-memo">ファイト前に腹筋を活性化！今週5回目✨</div></div></div>
+      <div class="ex ex-abs"><div class="ex-ico">🌀</div><div style="flex:1"><div class="ex-name">ロータリートルソー（左右）</div><div class="ex-sets">左右各3セット・15〜20回</div><div class="ex-memo">【くびれ仕上げ💗】今週最後のひねり！しっかりギュッと！</div></div></div>
+    </div>
+    <div class="divider">✦ ✧ ✦</div>
+    <div class="sec s-sat">🏋️ 予熱マシン（上半身のみ）</div>
+    <div style="font-size:15px;color:#2A5030;margin:-2px 0 10px 2px;">※2セット・軽めにサクッと！息が少し上がるスピードで</div>
+    <div class="ex-list">
+      <div class="ex"><div class="ex-ico">⬇️</div><div style="flex:1"><div class="ex-name">ラットプルダウン</div><div class="ex-sets">2セット・目覚めさせる重さで</div><div class="ex-memo">背中と肩をほぐしながら活性化⭐ ファイトの準備！</div></div></div>
+      <div class="ex"><div class="ex-ico">🤲</div><div style="flex:1"><div class="ex-name">チェストプレス</div><div class="ex-sets">2セット・目覚めさせる重さで</div><div class="ex-memo">上半身の血流UP！軽めにサクッと🌟</div></div></div>
+    </div>
+    <div class="studio s-yell" style="margin-top:14px;">
+      <div class="studio-ico">🥊</div>
+      <div><div class="studio-name">グループファイト</div><div class="studio-time">11:00〜11:30（30分）</div></div>
+    </div>
+    <div style="font-size:16px;color:#2A5030;margin-top:10px;">今週の脂肪燃焼の総仕上げ🏆 全力で動こう！</div>
+  </div>
+</div>
+
+<!-- 日曜 -->
+<div class="card card-rest" id="card-sun">
+  <div class="c-head"><div class="c-head-icon">🌊</div><div><div class="c-head-day">日曜日</div><div class="c-head-theme">完全回復＋HRVケアの日</div></div></div>
+  <div class="rest-body">
+    <div style="font-size:60px;margin-bottom:10px;">🌸</div>
+    <div class="rest-title">1週間おつかれさまでした！</div>
+    <div class="rest-msg">よく頑張ったね🐾<br>全身の疲れをとって来週もがんばろう！</div>
+    <div class="breathe-box" style="text-align:left;margin-top:16px;">
+      <div class="breathe-title">🌊 週末のHRVケア</div>
+      <div class="breathe-text">朝と夜、2回の呼吸法（4秒吸って8秒吐く×10回）がおすすめ。<br>お風呂にゆっくり浸かるのも副交感神経が整ってHRV改善に効果的だよ✨</div>
+    </div>
+  </div>
+</div>
+
+<button class="btn-all" id="btn-all" onclick="toggleAll()">📋 1週間まとめて見る</button>
+
+<footer>
+  🐾 腹筋は毎日OK！脚・背中は48〜72時間休ませよう<br>
+  🌊 呼吸法でHRVケア、水曜のインターバルでVO2Max向上<br>
+  今週もファイト！
+</footer>
+
+<script>
+const days = ['mon','tue','wed','thu','fri','sat','sun'];
+let allMode = false;
+
+function show(day) {
+  if (allMode) return;
+  days.forEach(d => document.getElementById('card-'+d).classList.remove('on'));
+  document.querySelectorAll('.wday').forEach(w => w.classList.remove('on'));
+  document.getElementById('card-'+day).classList.add('on');
+  document.querySelectorAll('.wday')[days.indexOf(day)].classList.add('on');
+}
+
+function toggleAll() {
+  allMode = !allMode;
+  const btn = document.getElementById('btn-all');
+  days.forEach(d => {
+    const c = document.getElementById('card-'+d);
+    if (allMode) { c.classList.add('all'); c.classList.remove('on'); }
+    else { c.classList.remove('all'); }
+  });
+  if (allMode) {
+    btn.textContent = '📌 曜日ごとに見る';
+    document.querySelectorAll('.wday').forEach(w => w.classList.remove('on'));
+  } else {
+    btn.textContent = '📋 1週間まとめて見る';
+    show('mon');
+  }
+}
+
+show('mon');
+</script>
+</body>
+</html>
